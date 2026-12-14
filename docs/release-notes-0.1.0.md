@@ -24,8 +24,9 @@ pattern to check that the scan catches it.
 The last local runs passed `lake build --wfail` (3146 jobs, mathlib's standard linters),
 the axiom audit, the source scan with its self-test, and the leanchecker kernel replay
 (`LEAN_NUM_THREADS=1 lake env leanchecker LeanStats LeanStatsTest`, 254 s on these
-sources). Measurements and the checks that were shown to fail on planted gaps are in
-[REPORT.md](../REPORT.md). Nothing was rebuilt for these notes.
+sources). GitHub Actions CI subsequently passed on 2026-11-06 (manual dispatch) and on the
+`v0.1.0` tag (2026-11-07). Measurements and the checks that were shown to fail on planted gaps
+are in [REPORT.md](../REPORT.md).
 
 ## What is proved
 
@@ -181,8 +182,7 @@ supremum form also counts paths that approach `ε` without reaching it.
 
 ## Not done yet
 
-- CI first ran on GitHub on 2026-11-06 (manual dispatch, green); the tag followed.
-- Nothing is in mathlib; [docs/PR.md](PR.md) plans the pull requests and renames.
+- Nothing is in mathlib yet; [docs/PR.md](PR.md) plans the pull requests and renames.
 
 ## Corrections from the audit of 2026-11-06
 

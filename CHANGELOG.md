@@ -3,9 +3,20 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This
 project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.1.0 - unreleased
+## Unreleased
 
-Not tagged yet: the tag follows the first green CI run on GitHub.
+### Changed
+
+- `LeanStatsTest/Axioms.lean`: require `cpLower_le_cpUpper` and
+  `Supermartingale.mul_measure_le_iSup` by name in `#audit_leanstats_axioms` (17 named main
+  theorems, alongside the full-library sweep).
+- `scripts/check_no_sorry.sh` and `scripts/test_check_no_sorry.sh`: also reject `ofReduceNat`
+  and `trustCompiler` kernel-reduction bypasses.
+- Documentation: add a theorem inventory table and mathlib upstreaming status summary to
+  `README.md`, add `date-released` to `CITATION.cff`, and resolve stale pre-tag wording across
+  `CHANGELOG.md`, `REPORT.md`, and `docs/release-notes-0.1.0.md`.
+
+## 0.1.0 - 2026-11-07
 
 ### Added
 

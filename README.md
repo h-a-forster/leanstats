@@ -1,19 +1,42 @@
 # leanstats
 
-Machine-checked proofs, in Lean 4 with mathlib, of three guarantees that applied statistics
-relies on:
+[![CI](https://github.com/h-a-forster/leanstats/actions/workflows/ci.yml/badge.svg)](https://github.com/h-a-forster/leanstats/actions/workflows/ci.yml)
 
-1. **Holm's step-down procedure controls the family-wise error rate** at level `α` for a
-   finite family of hypotheses under arbitrary dependence between the p-values, whatever the
-   set of true nulls (strong control). Bonferroni follows as a corollary.
+Machine-checked proofs, in Lean 4 (`v4.35.0`) with mathlib (`v4.35.0`), of three core
+frequentist and sequential statistical guarantees (54 declarations, 946 lines):
+
+1. **Holm's step-down procedure controls the family-wise error rate** at level `α` for any
+   finite family of hypotheses under arbitrary dependence between the p-values, for every set
+   of true nulls (strong control), with Bonferroni as a corollary and equivalence to the
+   textbook sorted procedure independent of tie-breaking.
 2. **Clopper–Pearson intervals have coverage at least `1 - α`** for every success probability
-   `p ∈ [0, 1]` and every number of trials `n`.
-3. **Ville's inequality**: a non-negative supermartingale exceeds `ε` at any time with
-   probability at most `E[M₀] / ε`.
+   `p ∈ [0, 1]` and every number of trials `n`, with closed forms at the boundaries, unique-root
+   characterisation of interior endpoints, and a general super-uniformity lemma for distribution
+   functions on countable orders and `ℝ`.
+3. **Ville's inequality**: a non-negative supermartingale exceeds `ε` at any time (in finite-horizon,
+   infinite-horizon, divided, and supremum forms) with probability at most `E[M₀] / ε`.
 
-There is no `sorry`, `admit` or new `axiom`. Every declaration depends only on Lean's three
-standard axioms (`propext`, `Classical.choice`, `Quot.sound`). `LeanStatsTest/Axioms.lean`
-checks this on every build.
+There is no `sorry`, `admit`, `native_decide`, or new `axiom`. Every declaration depends only
+on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+[LeanStatsTest/Axioms.lean](LeanStatsTest/Axioms.lean) sweeps the library on every build,
+[scripts/check_no_sorry.sh](scripts/check_no_sorry.sh) scans for kernel bypasses, and CI replays
+the compiled environment through `leanchecker`.
+
+## Theorem inventory
+
+All declarations live in the `LeanStats` namespace.
+
+| Result | Declarations | File |
+|---|---|---|
+| Super-uniform (valid) p-values | `IsValidPValue`, `IsValidPValue.measure_le_le` | [LeanStats/PValue.lean](LeanStats/PValue.lean) |
+| Holm strong FWER control (`ℝ≥0∞` and `ℝ`) | `HolmRejects`, `holm_fwer_le`, `holm_fwer_le_real` | [LeanStats/Holm.lean](LeanStats/Holm.lean) |
+| Bonferroni FWER control (corollary) | `BonferroniRejects`, `bonferroni_fwer_le` | [LeanStats/Holm.lean](LeanStats/Holm.lean) |
+| Equivalence with sorted step-down (`α ≥ 0`) | `StepDownRejects`, `holmRejects_iff_stepDownRejects`, `exists_monotone_comp_equiv` | [LeanStats/HolmStepDown.lean](LeanStats/HolmStepDown.lean) |
+| Super-uniform CDF (countable orders & `ℝ`) | `measure_setOf_measure_Iic_le`, `measure_setOf_measure_Iic_le_real`, `measure_cdf_le` | [LeanStats/ClopperPearson.lean](LeanStats/ClopperPearson.lean) |
+| Clopper–Pearson coverage (`≥ 1 - α`) | `clopperPearson`, `binomial_clopperPearson_not_mem_le`, `one_sub_le_binomial_clopperPearson`, `HasLaw.one_sub_le_clopperPearson` | [LeanStats/ClopperPearson.lean](LeanStats/ClopperPearson.lean) |
+| Clopper–Pearson closed forms & unique roots | `coe_cpUpper_zero`, `coe_cpLower_self`, `cpLower_le_cpUpper`, `strictMono_binomial_real_Ici`, `strictAnti_binomial_real_Iic`, `binomial_real_Ici_eq_iff`, `binomial_real_Iic_eq_iff` | [LeanStats/ClopperPearson.lean](LeanStats/ClopperPearson.lean) |
+| Ville's inequality (`∃ k ≤ n`, `∃ k`, `sup_k`) | `Supermartingale.mul_measure_exists_le_le`, `Supermartingale.mul_measure_exists_le`, `Supermartingale.measure_exists_le_le_div`, `Supermartingale.mul_measure_le_iSup` | [LeanStats/Ville.lean](LeanStats/Ville.lean) |
+| Worked examples & axiom audit | concrete checks; `#audit_leanstats_axioms` | [LeanStatsTest/Examples.lean](LeanStatsTest/Examples.lean), [LeanStatsTest/Axioms.lean](LeanStatsTest/Axioms.lean) |
 
 ## What is proved
 
@@ -55,7 +78,8 @@ event of probability zero). `holm_fwer_le_real` states the bound as a real proba
 `holmRejects_iff_stepDownRejects` proves that it agrees with the textbook procedure ("sort
 the p-values, reject while `p₍ⱼ₎ ≤ α / (m - j + 1)`, stop at the first failure") for every
 sorting order when `α ≥ 0`. The outcome therefore does not depend on how ties are broken. For
-`α < 0` the two can differ (a counterexample is in `LeanStatsTest/Examples.lean`), which does
+`α < 0` the two can differ (a counterexample is in
+[LeanStatsTest/Examples.lean](LeanStatsTest/Examples.lean)), which does
 not affect the FWER bound.
 `exists_monotone_comp_equiv` shows that a sorting order always exists.
 
@@ -90,7 +114,8 @@ smaller beyond them, and `cpLower_le_cpUpper` shows that the interval is non-emp
 `α ≤ 1`. The upper tail is strictly increasing in `θ` and the lower tail strictly decreasing
 (`strictMono_binomial_real_Ici`, `strictAnti_binomial_real_Iic`), so each endpoint is the
 unique root of its equation (`binomial_real_Ici_eq_iff`, `binomial_real_Iic_eq_iff`), which is
-the textbook definition. `LeanStatsTest/Examples.lean` checks concrete values, including
+the textbook definition. [LeanStatsTest/Examples.lean](LeanStatsTest/Examples.lean) checks
+concrete values, including
 `cpUpper 2 α 1 = √(1 - α/2)` computed from the definition.
 
 The probabilistic core is `measure_setOf_measure_Iic_le`: for any measure on a countable
@@ -122,30 +147,48 @@ in `[0, ∞]`), whose event also contains paths that approach `ε` without reach
 | Endpoints live in `unitInterval` | `unitInterval` is a complete lattice, so the endpoints always exist with no side conditions. |
 | Probabilities are in `ℝ≥0∞` (miss probability) and `ℝ` (coverage) | The `ℝ≥0∞` statement holds for every `α`. The coverage form needs `0 ≤ α`. |
 
-## Building
+## Building and verification
 
-You need [elan](https://github.com/leanprover/elan). Then:
+You need [elan](https://github.com/leanprover/elan). To reproduce the full CI pipeline locally:
 
 ```sh
 lake exe cache get   # downloads prebuilt mathlib (about 7 GB); never build mathlib from source
-lake build           # builds LeanStats and LeanStatsTest (examples and axiom audit)
+lake build --wfail   # builds LeanStats and LeanStatsTest (worked examples + axiom audit)
 sh scripts/check_no_sorry.sh
-LEAN_NUM_THREADS=1 lake env leanchecker LeanStats LeanStatsTest   # kernel replay, minutes
+sh scripts/test_check_no_sorry.sh
+LEAN_NUM_THREADS=1 lake env leanchecker LeanStats LeanStatsTest   # kernel replay (several minutes)
 ```
 
 The kernel replay is the only check that catches a declaration added to the environment
-without kernel checking, so run it before relying on a change.
+without kernel checking, so run it before relying on a change. Setup uses roughly 10 GB of disk
+(~7 GB in `.lake` for prebuilt mathlib plus ~3 GB for the Lean toolchain).
 
-The toolchain is pinned in `lean-toolchain` (Lean v4.35.0) and mathlib in `lakefile.toml`
-(tag `v4.35.0`, locked in `lake-manifest.json`).
+The toolchain is pinned in [lean-toolchain](lean-toolchain) (Lean `v4.35.0`) and mathlib in
+[lakefile.toml](lakefile.toml) (tag `v4.35.0`, locked in [lake-manifest.json](lake-manifest.json)).
+
+## Upstream mathlib status
+
+**Not yet submitted to mathlib.** All files follow mathlib style and pass
+`weak.linter.mathlibStandardSet = true`, and [docs/PR.md](docs/PR.md) plans five incremental PRs
+with target files and mathlib renames:
+
+1. **Super-uniform distribution functions** (`Mathlib/MeasureTheory/Measure/Continuity.lean`, `Mathlib/Probability/CDF.lean`)
+2. **Binomial tails & Bernstein monotonicity** (`Mathlib/Probability/Distributions/Binomial.lean`, `Mathlib/RingTheory/Polynomial/Bernstein.lean`)
+3. **Valid p-values and Holm's procedure** (`Mathlib/Probability/HypothesisTesting/{PValue,Holm}.lean`) — needs a Zulip design thread first
+4. **Clopper–Pearson interval** (`Mathlib/Probability/HypothesisTesting/ClopperPearson.lean`, after PRs 1 & 2)
+5. **Ville's inequality** (`Mathlib/Probability/Martingale/OptionalStopping.lean`)
 
 ## Documents
 
-- [docs/DESIGN.md](docs/DESIGN.md): statements, proof strategies, prior art.
-- [docs/PR.md](docs/PR.md): draft plan for upstreaming to mathlib.
-- [REPORT.md](REPORT.md): what was checked, build measurements, limitations.
-- [docs/release-notes-0.1.0.md](docs/release-notes-0.1.0.md): notes for the first release.
-- [AGENTS.md](AGENTS.md): conventions.
+- [docs/DESIGN.md](docs/DESIGN.md): statements, proof strategies, modelling choices, prior art.
+- [docs/PR.md](docs/PR.md): detailed upstreaming plan, target files, and mathlib renames.
+- [REPORT.md](REPORT.md): checks, build measurements, limitations.
+- [CHANGELOG.md](CHANGELOG.md): release history (`v0.1.0` tagged 2026-11-07).
+- [docs/release-notes-0.1.0.md](docs/release-notes-0.1.0.md): notes for the `v0.1.0` release.
+- [CONTRIBUTING.md](CONTRIBUTING.md): local checks and proof rules.
+- [SECURITY.md](SECURITY.md): soundness-issue reporting policy.
+- [CITATION.cff](CITATION.cff): citation metadata.
+- [AGENTS.md](AGENTS.md): repository conventions.
 
 ## Licence
 

@@ -55,9 +55,9 @@ supremum always exist. The interval is the closed interval `Set.Icc (cpLower n �
 * `LeanStats.binomial_real_Ici_cpLower` and `LeanStats.binomial_real_Iic_cpUpper`: the
   endpoints solve the tail equations `P_θ(X ≥ x) = α / 2` and `P_θ(X ≤ x) = α / 2`.
 * `LeanStats.cpLower_le_cpUpper`: for `α ≤ 1` the interval is non-empty.
-* `LeanStats.strictMono_binomial_real_Ici`, `LeanStats.binomial_real_Ici_eq_iff` and
-  `LeanStats.binomial_real_Iic_eq_iff`: the tails are strictly monotone in `θ`, so the
-  endpoints are the unique roots of the tail equations.
+* `LeanStats.strictMono_binomial_real_Ici`, `LeanStats.strictAnti_binomial_real_Iic`,
+  `LeanStats.binomial_real_Ici_eq_iff` and `LeanStats.binomial_real_Iic_eq_iff`: the tails are
+  strictly monotone in `θ`, so the endpoints are the unique roots of the tail equations.
 
 ## References
 

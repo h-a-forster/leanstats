@@ -1,12 +1,12 @@
 #!/usr/bin/env sh
 # Fail if any Lean source contains `sorry`, `admit`, `native_decide`, an `axiom` declaration, or
 # a way around the kernel (`debug.skipKernelTC`, `implemented_by`, `extern`, `unsafe`,
-# `ofReduceBool`, `sorryAx`, adding declarations unchecked, editing the environment from a
-# command or running `initialize` code), fail if `lakefile.toml` mentions a `debug` option, and
-# fail if there is a `lakefile.lean` (which runs arbitrary code). scripts/test_check_no_sorry.sh
-# checks that each pattern is rejected. `lake build` additionally audits
-# the axioms of every declaration (LeanStatsTest/Axioms.lean), and CI replays the environment
-# through the kernel (leanchecker).
+# `ofReduceBool`, `ofReduceNat`, `trustCompiler`, `sorryAx`, adding declarations unchecked, editing
+# the environment from a command or running `initialize` code), fail if `lakefile.toml` mentions a
+# `debug` option, and fail if there is a `lakefile.lean` (which runs arbitrary code).
+# scripts/test_check_no_sorry.sh checks that each pattern is rejected. `lake build` additionally
+# audits the axioms of every declaration (LeanStatsTest/Axioms.lean), and CI replays the
+# environment through the kernel (leanchecker).
 set -eu
 cd "$(dirname "$0")/.."
 files=$(find LeanStats LeanStatsTest LeanStats.lean LeanStatsTest.lean -name '*.lean')
@@ -19,7 +19,7 @@ if grep -nE '^[[:space:]]*(@\[[^]]*\][[:space:]]*)?((private|protected|public|no
   echo "error: axiom declaration found" >&2
   status=1
 fi
-if grep -nwE 'skipKernelTC|implemented_by|extern|unsafe|ofReduceBool|sorryAx|addDeclWithoutChecking|addDeclCore|addConstAsync|modifyEnv|setEnv|run_cmd|run_elab|run_meta|initialize|builtin_initialize' $files; then
+if grep -nwE 'skipKernelTC|implemented_by|extern|unsafe|ofReduceBool|ofReduceNat|trustCompiler|sorryAx|addDeclWithoutChecking|addDeclCore|addConstAsync|modifyEnv|setEnv|run_cmd|run_elab|run_meta|initialize|builtin_initialize' $files; then
   echo "error: kernel bypass or environment edit found" >&2
   status=1
 fi

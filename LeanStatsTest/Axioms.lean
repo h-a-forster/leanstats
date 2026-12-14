@@ -53,7 +53,9 @@ elab "#audit_leanstats_axioms" required:(ppSpace ident)* : command => do
   LeanStats.coe_cpLower_self
   LeanStats.binomial_real_Ici_eq_iff
   LeanStats.binomial_real_Iic_eq_iff
+  LeanStats.cpLower_le_cpUpper
   LeanStats.measure_cdf_le
   LeanStats.Supermartingale.mul_measure_exists_le_le
   LeanStats.Supermartingale.mul_measure_exists_le
   LeanStats.Supermartingale.measure_exists_le_le_div
+  LeanStats.Supermartingale.mul_measure_le_iSup
