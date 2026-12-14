@@ -82,7 +82,7 @@ theorem HolmRejects.mono {α β : ℝ} (hαβ : α ≤ β) {p : ι → ℝ} {i :
     HolmRejects β p i :=
   fun j hj ↦ (hi j hj).trans (div_le_div_of_nonneg_right hαβ (Nat.cast_nonneg _))
 
-/-- Holm's procedure rejects every hypothesis that Bonferroni rejects. -/
+/-- For `0 ≤ α`, Holm's procedure rejects every hypothesis that Bonferroni rejects. -/
 theorem BonferroniRejects.holmRejects {α : ℝ} (hα : 0 ≤ α) {p : ι → ℝ} {i : ι}
     (hi : BonferroniRejects α p i) : HolmRejects α p i := by
   intro j hj

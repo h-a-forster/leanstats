@@ -34,6 +34,8 @@ set_option debug.skipKernelTC true in
 @[extern "planted"] opaque planted : Nat
 unsafe def planted : Nat := 0
 #check Lean.ofReduceBool
+#check Lean.ofReduceNat
+#check Lean.trustCompiler
 #check sorryAx
 #check Lean.Environment.addDeclWithoutChecking
 #check Lean.Kernel.Environment.addDeclCore
