@@ -11,6 +11,7 @@ Install [elan](https://github.com/leanprover/elan) (the Lean toolchain manager).
 lake exe cache get   # prebuilt mathlib; do not build mathlib from source
 lake build --wfail
 sh scripts/check_no_sorry.sh
+sh scripts/test_check_no_sorry.sh
 LEAN_NUM_THREADS=1 lake env leanchecker LeanStats LeanStatsTest   # kernel replay
 ```
 

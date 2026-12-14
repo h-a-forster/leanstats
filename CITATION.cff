@@ -12,6 +12,7 @@ authors:
 repository-code: "https://github.com/h-a-forster/leanstats"
 license: MIT
 version: 0.1.0
+date-released: 2026-11-07
 keywords:
   - lean4
   - mathlib

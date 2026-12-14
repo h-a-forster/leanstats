@@ -1,6 +1,7 @@
-# Report: leanstats 0.1.0 (untagged)
+# Report: leanstats 0.1.0
 
-Date: 2026-10-30. Lean v4.35.0, mathlib `v4.35.0`
+Local checks measured 2026-10-30; GitHub Actions CI green since 2026-11-06; tagged `v0.1.0` on
+2026-11-07. Lean v4.35.0, mathlib `v4.35.0`
 (commit `56a005855ea17e0b0958f73ec801ae140b0a1679`).
 
 ## 1. Result
@@ -20,8 +21,8 @@ Revised after external reviews (section 5).
 | Distribution function is super-uniform for any measure on `ℝ`: `P(F(X) ≤ t) ≤ t` | `measure_cdf_le`, `measure_setOf_measure_Iic_le_real`, `measure_setOf_measure_Ici_le_real` | proved |
 | Ville's inequality, `∃ k` and `sup_k` forms | `Supermartingale.mul_measure_exists_le`, `Supermartingale.measure_exists_le_le_div`, `Supermartingale.mul_measure_le_iSup` | proved |
 
-Size: 946 lines in `LeanStats/` (54 definitions and theorems), plus 218 lines of examples and
-audit in `LeanStatsTest/`.
+Size: 946 lines in `LeanStats/` (54 definitions and theorems), plus 220 lines of examples and
+audit in `LeanStatsTest/` (218 lines at tag `v0.1.0`).
 
 A formal proof has no sampling error, so there are no intervals to report for the theorems
 themselves. The quantities below are measurements of the checks.
@@ -31,9 +32,9 @@ themselves. The quantities below are measurements of the checks.
 | Check | Command | Outcome |
 |---|---|---|
 | Kernel-checked build, warnings as errors, mathlib standard linters | `lake build --wfail` | passes (3146 jobs) |
-| Axioms of every declaration | `LeanStatsTest/Axioms.lean`: `#audit_leanstats_axioms` sweeps every non-internal declaration made in a `LeanStats` module, whatever its namespace, and requires 15 named main theorems to be among the audited declarations | 57 declarations (54 source declarations and 3 equation lemmas), each within `[propext, Classical.choice, Quot.sound]`. Verified to fail on a planted `sorry` theorem in the namespace, an unknown name and a listed name outside the library, and on a planted `sorry` theorem in the root namespace inside a `LeanStats` module (the previous namespace-only sweep passed it) |
+| Axioms of every declaration | `LeanStatsTest/Axioms.lean`: `#audit_leanstats_axioms` sweeps every non-internal declaration made in a `LeanStats` module, whatever its namespace, and requires 17 named main theorems to be among the audited declarations (15 at `v0.1.0`; `cpLower_le_cpUpper` and `Supermartingale.mul_measure_le_iSup` added afterwards) | 57 declarations (54 source declarations and 3 equation lemmas), each within `[propext, Classical.choice, Quot.sound]`. Verified to fail on a planted `sorry` theorem in the namespace, an unknown name and a listed name outside the library, and on a planted `sorry` theorem in the root namespace inside a `LeanStats` module (the previous namespace-only sweep passed it) |
 | Audit catches a gap | replaced the proof of `bonferroni_fwer_le` by `sorry` and rebuilt | build failed: `depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]` |
-| Source scan | `sh scripts/check_no_sorry.sh` | passes. Verified to fail on a planted `sorry`, a planted `axiom`, and planted `set_option debug.skipKernelTC`, `implemented_by`, `extern` and `unsafe` (the previous scan passed the `skipKernelTC` plant). Also fails on each of `sorryAx`, `addDeclWithoutChecking`, `addDeclCore`, `modifyEnv`, `run_cmd`, `run_elab`, `run_meta` and on `debug.skipKernelTC` in `lakefile.toml`, all of which the previous scan passed. Also fails on `setEnv`, `addConstAsync`, `initialize`, `builtin_initialize`, a `[leanOptions.debug]` table and a `lakefile.lean`, which the previous scan passed. `sh scripts/test_check_no_sorry.sh` (also in CI) plants every pattern in a scratch copy and checks that the scan fails on each. Commands that edit the environment are only caught reliably by the kernel replay |
+| Source scan | `sh scripts/check_no_sorry.sh` | passes. Verified to fail on a planted `sorry`, a planted `axiom`, and planted `set_option debug.skipKernelTC`, `implemented_by`, `extern` and `unsafe` (the previous scan passed the `skipKernelTC` plant). Also fails on each of `sorryAx`, `ofReduceBool`, `ofReduceNat`, `trustCompiler`, `addDeclWithoutChecking`, `addDeclCore`, `modifyEnv`, `run_cmd`, `run_elab`, `run_meta` and on `debug.skipKernelTC` in `lakefile.toml`, all of which the previous scan passed. Also fails on `setEnv`, `addConstAsync`, `initialize`, `builtin_initialize`, a `[leanOptions.debug]` table and a `lakefile.lean`, which the previous scan passed. `sh scripts/test_check_no_sorry.sh` (also in CI) plants every pattern in a scratch copy and checks that the scan fails on each. Commands that edit the environment are only caught reliably by the kernel replay |
 | Kernel replay | `LEAN_NUM_THREADS=1 lake env leanchecker LeanStats LeanStatsTest` (also in CI) | passes in 169–372 s (six local runs across revisions: 169, 204, 254, 330, 344 and 372 s; load varies; 254 s on the current sources). Without module arguments leanchecker looks for a module named after the package (`Leanstats`) and fails, so CI passes them explicitly |
 | Definitions mean what they say | `LeanStatsTest/Examples.lean` | Holm rejects all of `(0.01, 0.02, 0.04)` at `α = 0.05` while Bonferroni misses `0.02`. Holm stops at `0.03 > 0.05/2` in `(0.01, 0.03, 0.04)` and does not reject `0.04`. Holm rejects neither tied value in `(0.02, 0.02, 0.5)` (a strict-count variant would reject both; checked separately). `cpUpper 1 0.05 0 = 0.975`. `cpLower 10 0.05 10 = 0.025^(1/10)`. `0.308 < cpUpper 10 0.05 0 < 0.309` and `0.115 < cpUpper 30 0.05 0 < 0.116`. Interior: `cpUpper 2 α 1 = √(1 - α/2)` from the definition, `P(X ≥ 1) = 0.025` at `cpLower 2 0.05 1`, and `cpLower 2 0.05 1 = 1 - √0.975` from uniqueness of the root. A uniform variable on `[0, 1]` satisfies `IsValidPValue` (the hypothesis is satisfiable). For `α = -2` and p-values `(-1, -1)` Holm and the sorted procedure disagree, so the `0 ≤ α` hypothesis of the equivalence is needed |
 
@@ -128,8 +129,8 @@ on 2026-11-07.
 
 ## 6. Release audit (2026-11-06)
 
-Nothing was rebuilt: the Lean toolchain and `.lake` are not on the audit machine, and CI was not
-run. The only Lean change since the checks in section 2 is a sentence in the module docstring of
+Nothing was rebuilt during the audit (before the first GitHub Actions CI run later that day):
+the Lean toolchain and `.lake` were not on the audit machine. The only Lean change since the checks in section 2 is a sentence in the module docstring of
 `LeanStats/ClopperPearson.lean`. The checks that did run:
 
 - Source scan and its self-test pass.

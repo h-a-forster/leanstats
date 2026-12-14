@@ -2,7 +2,15 @@
 
 This is a plan for splitting leanstats into mathlib pull requests. Mathlib prefers small PRs
 that each add one coherent piece with its API, so the order below goes from general measure
-theory to statistics. Nothing here has been submitted yet.
+theory to statistics. **Status: draft — no PR has been submitted to mathlib yet.**
+
+| PR | Scope | Target mathlib file(s) | Depends on | Status |
+|---|---|---|---|---|
+| 1 | Super-uniform distribution functions | `Mathlib/MeasureTheory/Measure/Continuity.lean`, `Mathlib/Probability/CDF.lean` | — | Not submitted |
+| 2 | Binomial tail sums, continuity & strict monotonicity | `Mathlib/Probability/Distributions/Binomial.lean`, `Mathlib/RingTheory/Polynomial/Bernstein.lean` | — | Not submitted |
+| 3 | Valid p-values and Holm's step-down procedure | `Mathlib/Probability/HypothesisTesting/{PValue,Holm}.lean`, `Mathlib/Data/Fin/Tuple/Sort.lean` | Zulip design thread | Not submitted |
+| 4 | Clopper–Pearson confidence interval | `Mathlib/Probability/HypothesisTesting/ClopperPearson.lean` | PRs 1 & 2 | Not submitted |
+| 5 | Ville's inequality (`∃` and `sup` forms) | `Mathlib/Probability/Martingale/OptionalStopping.lean` | — | Not submitted |
 
 ## Before opening anything
 
@@ -15,7 +23,7 @@ theory to statistics. Nothing here has been submitted yet.
 - **Ville has been tried three times.** #36641, #37121 and #40085 were closed unmerged, all
   labelled `LLM-generated`. On #36641 a reviewer objected that it had no statement about a
   supremum, which `Supermartingale.mul_measure_le_iSup` provides. Read those threads first.
-- **Overlap.** See docs/DESIGN.md section 3 for other Lean formalisations.
+- **Overlap.** See [docs/DESIGN.md section 3](DESIGN.md#3-prior-art) for other Lean formalisations.
 
 ## Changes needed for any PR
 
