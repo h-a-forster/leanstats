@@ -2,6 +2,29 @@
 
 [![CI](https://github.com/h-a-forster/leanstats/actions/workflows/ci.yml/badge.svg)](https://github.com/h-a-forster/leanstats/actions/workflows/ci.yml)
 
+**In plain English:** Statistical methods rely on mathematical guarantees—like "this multiple-testing correction keeps false positives below 5%" or "this confidence interval covers the true probability at least 95% of the time." Textbooks prove those theorems on paper, often glossing over edge cases like discrete data, tied p-values, or boundary outcomes. A proof assistant like Lean 4 lets a computer verify every single logical step down to basic axioms, leaving zero hidden assumptions or gaps.
+
+`leanstats` provides complete, machine-checked Lean 4 (`v4.35.0` + mathlib) proofs of three foundational statistical guarantees (54 declarations, 946 lines), with zero `sorry`, `admit`, `native_decide`, or custom axioms:
+- **Holm's step-down procedure (and Bonferroni):** Proves strong family-wise error rate control at level `α` under arbitrary dependence between p-values, and proves equivalence to the textbook sorted step-down algorithm regardless of how ties are broken.
+- **Clopper–Pearson confidence intervals:** Proves exact coverage `≥ 1 - α` for every true success probability `p ∈ [0, 1]` and sample size `n`, including closed forms at the boundaries and unique-root characterization of interior endpoints.
+- **Ville's inequality:** Proves the core supermartingale bound behind modern anytime-valid sequential testing (`P(∃ k, M_k ≥ ε) ≤ E[M₀] / ε`) in finite-horizon, infinite-horizon, divided, and supremum forms.
+
+<details>
+<summary>Key terms (plain English)</summary>
+
+- **Lean 4 & mathlib:** A formal proof assistant and its community mathematics library where every theorem is checked step-by-step by a small trusted kernel.
+- **Family-Wise Error Rate (FWER) & Holm's procedure:** When running many hypothesis tests at once, FWER is the chance of making *even one* false discovery; Holm's step-down rule adjusts the thresholds to cap that risk at `α`.
+- **Super-uniform (valid) p-value:** A p-value whose chance of falling below any threshold `t` under the null hypothesis is at most `t`—a condition that holds for discrete and conservative tests, not just continuous ones.
+- **Clopper–Pearson interval:** The classic "exact" binomial confidence interval for a proportion (e.g., conversion rate) guaranteed never to dip below its nominal `1 - α` coverage at any sample size.
+- **Supermartingale & Ville's inequality:** A non-negative random process whose expected value never increases over time (like a fair or unfavorable betting game); Ville's inequality bounds the chance it ever crosses a high threshold `ε` at any stopping time.
+- **Kernel replay (`leanchecker`):** Re-verifying the compiled proofs independently through Lean's external checker to ensure no proof was bypassed or smuggled into the environment.
+
+</details>
+
+---
+
+## Technical Overview
+
 Machine-checked proofs, in Lean 4 (`v4.35.0`) with mathlib (`v4.35.0`), of three core
 frequentist and sequential statistical guarantees (54 declarations, 946 lines):
 
